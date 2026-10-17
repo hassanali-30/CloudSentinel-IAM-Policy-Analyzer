@@ -76,6 +76,19 @@ class AnalyzerTests(unittest.TestCase):
         }))
         self.assertNotIn("CS006", {item.rule_id for item in result.findings})
 
+    def test_public_principal_with_negated_boundary_is_flagged(self):
+        result = analyze_policy(policy({
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "sts:AssumeRole",
+            "Resource": "*",
+            "Condition": {
+                "StringNotEquals": {"aws:PrincipalOrgID": "o-example"},
+                "NotIpAddress": {"aws:SourceIp": "192.0.2.0/24"},
+            },
+        }))
+        self.assertIn("CS006", {item.rule_id for item in result.findings})
+
     def test_sensitive_action_with_wildcard_resource_is_high_risk(self):
         result = analyze_policy(policy({
             "Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": "*"

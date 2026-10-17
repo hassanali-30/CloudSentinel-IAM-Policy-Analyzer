@@ -70,18 +70,30 @@ def _has_star_principal(principal: Any) -> bool:
     return False
 
 
-def _condition_keys(condition: Any) -> set[str]:
-    if not isinstance(condition, dict):
-        return set()
-    keys: set[str] = set()
-    for values in condition.values():
-        if isinstance(values, dict):
-            keys.update(str(key).lower() for key in values)
-    return keys
-
-
 def _has_restrictive_condition(condition: Any) -> bool:
-    return bool(_condition_keys(condition) & RESTRICTIVE_CONDITION_KEYS)
+    """Return whether a condition narrows access to a recognized boundary.
+
+    Negated IAM operators describe principals outside a boundary, so merely
+    finding a known key under them must not make a public principal look safe.
+    The Null operator only checks key presence and likewise does not constrain
+    the key's value.
+    """
+    if not isinstance(condition, dict):
+        return False
+    for operator, values in condition.items():
+        base_operator = str(operator).rsplit(":", 1)[-1].lower()
+        if (
+            base_operator == "null"
+            or base_operator.startswith("not")
+            or "notequals" in base_operator
+            or base_operator.endswith("notlike")
+        ):
+            continue
+        if isinstance(values, dict):
+            keys = {str(key).lower() for key in values}
+            if keys & RESTRICTIVE_CONDITION_KEYS:
+                return True
+    return False
 
 
 def _matches_any(action: str, patterns: tuple[str, ...]) -> bool:
