@@ -98,7 +98,7 @@ def _has_restrictive_condition(condition: Any) -> bool:
 
 def _matches_any(action: str, patterns: tuple[str, ...]) -> bool:
     action = action.lower()
-    return any(fnmatchcase(action, pattern) or fnmatchcase(pattern, action) for pattern in patterns)
+    return any(fnmatchcase(action, pattern) for pattern in patterns)
 
 
 def _finding(rule_id: str, severity: str, title: str, description: str,
