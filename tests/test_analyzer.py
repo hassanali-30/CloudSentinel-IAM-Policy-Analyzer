@@ -138,3 +138,10 @@ class AnalyzerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_action_wildcard_does_not_match_a_broader_action_expression():
+    from cloudsentinel.analyzer import _matches_any
+
+    assert _matches_any("s3:GetObject", ("s3:GetObject*",))
+    assert not _matches_any("s3:GetObject*", ("s3:GetObject",))
