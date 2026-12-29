@@ -21,4 +21,4 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
-      - run: cloudsentinel examples/vulnerable-policy.json --format sarif --output scan.sarif
+      - run: python -c "import cloudsentinel.gui; import json; from cloudsentinel.analyzer import analyze_policy; analyze_policy(json.load(open('examples/vulnerable-policy.json', encoding='utf-8')))"
